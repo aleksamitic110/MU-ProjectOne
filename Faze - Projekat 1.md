@@ -35,12 +35,12 @@
 
 ## Faza 2 – Podela podataka
 
-- [ ] **Na samom početku** izdvojiti test skup za završnu evaluaciju.
-- [ ] Način podele mora odgovarati **načinu korišćenja modela**:
+- [x] **Na samom početku** izdvojiti test skup za završnu evaluaciju.
+- [x] Način podele mora odgovarati **načinu korišćenja modela**:
   - vremenski podaci → podela po vremenu (trening = prošlost, test = budućnost),
   - grupe (npr. ćelije/lokacije) → grupna podela, ako model treba da radi za nove grupe,
   - inače → nasumična (stratifikovana kod klasifikacije) podela.
-- [ ] Test skup se **ne koristi** do faze 7.
+- [x] Test skup se **ne koristi** do faze 7.
 
 ## Faza 3 – Eksplorativna analiza i priprema podataka (samo na trening skupu)
 
