@@ -44,14 +44,14 @@
 
 ## Faza 3 – Eksplorativna analiza i priprema podataka (samo na trening skupu)
 
-- [ ] **Raspodela ciljne promenljive** (balans klasa / oblik raspodele).
-- [ ] **Odnosi između atributa** (korelacije, odnos atributa i cilja).
-- [ ] **Kvalitet podataka**: nedostajuće vrednosti, duplikati, netipične vrednosti (outlieri), tipovi.
-- [ ] Svaki korak pripreme **obrazložiti konkretnim nalazom** iz analize:
+- [x] **Raspodela ciljne promenljive** (balans klasa / oblik raspodele).
+- [x] **Odnosi između atributa** (korelacije, odnos atributa i cilja).
+- [x] **Kvalitet podataka**: nedostajuće vrednosti, duplikati, netipične vrednosti (outlieri), tipovi.
+- [x] Svaki korak pripreme **obrazložiti konkretnim nalazom** iz analize:
   - obrada nedostajućih i netipičnih vrednosti,
   - kodiranje kategoričkih atributa,
   - skaliranje.
-- [ ] **Posebno proveriti izvore curenja podataka (data leakage)** – atributi iz budućnosti, atributi izvedeni iz cilja, statistike računate na celom skupu itd.
+- [x] **Posebno proveriti izvore curenja podataka (data leakage)** – atributi iz budućnosti, atributi izvedeni iz cilja, statistike računate na celom skupu itd.
 
 ## Faza 4 – Izbor modela i glavne metrike
 

@@ -23,7 +23,7 @@ print("Path to dataset files:", path)   # keš: ~/.cache/kagglehub/...
 - **Vreme:** 2013-11-01 00:00 → 2013-11-07 23:00, 168 sati, korak tačno 1 h.
 - **Ćelije:** 10.000 (`CellID` 1–10000). „1,000” u Kaggle opisu je greška.
 - **countrycode:** 326 vrednosti, ~9 redova po (ćelija, sat). Parova (ćelija, sat) ima 1.679.994 od 1.680.000.
-- **NaN:** 55–77 % po aktivnosti. Verovatno „nema aktivnosti”, proveriti u Fazi 3.
+- **NaN:** 55–77 % po aktivnosti = „nema aktivnosti” (Faza 3: tačnih nula skoro nema, NaN su retki kod `countrycode` 39, a česti kod retkih pozivnih brojeva). Pri sabiranju po `countrycode` NaN → 0.
 - **Raspodele:** jako asimetrične (`internet` medijana ≈ 0,2, max ≈ 31.749).
 
 ## Napomene za rad na projektu (za nas i za agente)
