@@ -1,0 +1,60 @@
+"""Grafici za poređenje modela (Faza 4+). Boje: prve tri kategoričke boje referentne palete (provereno za daltonizam)."""
+import matplotlib.pyplot as plt
+from sklearn.metrics import precision_recall_curve
+
+GROUP_COLORS = {"pojedinačni": "#257de0", "boosting": "#f47230", "stacking": "#00b894"}
+SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+TEXT, TEXT_2, GRID = "#191919", "#666666", "#e6e6e6"
+
+
+def _style(ax):
+    """Diskretne ose i mreža, da podaci budu u prvom planu."""
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(TEXT_2)
+    ax.tick_params(colors=TEXT_2, labelcolor=TEXT)
+    ax.set_axisbelow(True)
+
+
+def plot_ap(table, title, baselines=("Dummy (most_frequent)", "Perzistencija (max_rel)")):
+    """AP po modelu (± std preko foldova), boja = grupa modela, isprekidane linije = baseline modeli."""
+    t = table[table["grupa"] != "baseline"].sort_values("AP")
+    fig, ax = plt.subplots(figsize=(10, 0.42 * len(t) + 1.6))
+    _style(ax)
+    ax.grid(axis="x", color=GRID, lw=0.8)
+    ax.barh(t.index, t["AP"], height=0.6, color=t["grupa"].map(GROUP_COLORS),
+            xerr=t["AP std"], error_kw={"ecolor": TEXT_2, "elinewidth": 1, "capsize": 0})
+    for i, (v, s) in enumerate(zip(t["AP"], t["AP std"])):
+        ax.text(v + s + 0.01, i, f"{v:.3f}", va="center", fontsize=8, color=TEXT)
+    for name, ls in zip(baselines, (":", "--")):
+        v = table.loc[name, "AP"]
+        ax.axvline(v, color=TEXT_2, ls=ls, lw=1)
+        ax.text(v, len(t) - 0.4, f" {name.split(' (')[0]} {v:.2f}", fontsize=8, color=TEXT_2, va="bottom")
+    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for g, c in GROUP_COLORS.items() if g in set(t["grupa"])]
+    ax.legend(handles, [g for g in GROUP_COLORS if g in set(t["grupa"])], loc="lower right", fontsize=8, frameon=False)
+    ax.set(xlim=(0, 1), ylim=(-0.6, len(t) + 0.2), xlabel="AP (prosek 2 folda, ± std)")
+    ax.set_title(title, loc="left", color=TEXT)
+    plt.tight_layout()
+    plt.show()
+
+
+def plot_pr(cmp, names, fold=-1):
+    """Krive preciznost–odziv izabranih modela na jednom validacionom foldu (podrazumevano poslednjem)."""
+    va = cmp.splits[fold][1]
+    y = cmp.y.iloc[va]
+    fig, ax = plt.subplots(figsize=(7, 5.5))
+    _style(ax)
+    ax.grid(color=GRID, lw=0.8)
+    for name, color in zip(names, SERIES):
+        p = cmp.preds[name].loc[cmp.X.index[va]]
+        precision, recall, _ = precision_recall_curve(y, p)
+        ap = cmp.results[name].iloc[fold]["AP"]
+        ax.plot(recall, precision, color=color, lw=2, label=f"{name} (AP = {ap:.3f})")
+    ax.axhline(y.mean(), color=TEXT_2, ls=":", lw=1)
+    ax.text(0.01, y.mean() + 0.01, f"udeo pozitivnih = {y.mean():.2f}", fontsize=8, color=TEXT_2)
+    ax.set(xlim=(0, 1), ylim=(0, 1.02), xlabel="odziv (recall)", ylabel="preciznost (precision)")
+    ax.set_title(f"Kriva preciznost–odziv, validacija {cmp.fold_names[fold]}", loc="left", color=TEXT)
+    ax.legend(loc="lower left", fontsize=8, frameon=False)
+    plt.tight_layout()
+    plt.show()
