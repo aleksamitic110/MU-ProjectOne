@@ -55,9 +55,9 @@
 
 ## Faza 4 – Izbor modela i glavne metrike
 
-- [ ] **Pre poređenja** izabrati glavnu metriku i objasniti njeno značenje u kontekstu problema
+- [x] **Pre poređenja** izabrati glavnu metriku i objasniti njeno značenje u kontekstu problema
   (npr. *recall* za retku klasu; *MAE* u jedinicama ciljne promenljive kod regresije).
-- [ ] Obavezno uporediti:
+- [x] Obavezno uporediti:
   1. **Baseline** – npr. `DummyClassifier(most_frequent)` / `DummyRegressor(median)`.
   2. **Više različitih algoritama** → izabrati **≥2 najbolja pojedinačna modela** zasnovana na različitim algoritmima, uz kratko obrazloženje.
   3. **≥1 boosting model** – npr. AdaBoost, Gradient Boosting, HistGradientBoosting.
