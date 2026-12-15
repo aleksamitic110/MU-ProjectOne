@@ -65,11 +65,11 @@
 
 ## Faza 5 – Obučavanje, validacija i podešavanje hiperparametara
 
-- [ ] Svi modeli se porede na **istim validacionim podelama** trening skupa i **istoj glavnoj metrici** (fiksiran CV objekat i `random_state`).
-- [ ] Za izabrane modele isprobati **nekoliko kombinacija hiperparametara** (GridSearchCV / RandomizedSearchCV).
-- [ ] Prikazati rezultat **pre i posle** podešavanja.
-- [ ] Sve što uči iz podataka (imputacija, skaliranje, kodiranje…) mora biti **u `Pipeline`-u**.
-- [ ] **Stacking:** unutar trening dela svakog folda metamodel se uči na **out-of-fold predikcijama** (svaki primer predviđa osnovni model koji ga nije video) – `StackingClassifier/Regressor` sa `cv` parametrom to radi.
+- [x] Svi modeli se porede na **istim validacionim podelama** trening skupa i **istoj glavnoj metrici** (fiksiran CV objekat i `random_state`).
+- [x] Za izabrane modele isprobati **nekoliko kombinacija hiperparametara** (GridSearchCV / RandomizedSearchCV).
+- [x] Prikazati rezultat **pre i posle** podešavanja.
+- [x] Sve što uči iz podataka (imputacija, skaliranje, kodiranje…) mora biti **u `Pipeline`-u**.
+- [x] **Stacking:** unutar trening dela svakog folda metamodel se uči na **out-of-fold predikcijama** (svaki primer predviđa osnovni model koji ga nije video) – `StackingClassifier/Regressor` sa `cv` parametrom to radi.
 
 ## Faza 6 – Redukcija dimenzionalnosti
 
