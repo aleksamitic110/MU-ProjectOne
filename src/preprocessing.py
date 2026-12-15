@@ -15,11 +15,12 @@ class BlockRelativeFeatures(BaseEstimator, TransformerMixin):
 
     fit:       za svaki CellID računa q-kvantil (podrazumevano 90%, kao prag cilja) usluga iz podataka na kojima se
                fituje (trening deo folda) -> nivo bloka nikad ne vidi validacione/test sate.
-    transform: dodaje <usluga><lag>_rel = vrednost / nivo bloka (za sate t, t-1, t-24) i max_rel = max preko usluga u satu t.
+    transform: dodaje <usluga><lag>_rel = vrednost / nivo bloka (za sate t, t-1, t-23, t-24) i max_rel = max preko usluga
+               u satu t.
                Blok koji nije viđen u fit-u dobija medijanu nivoa svih blokova. Kolona CellID se izbacuje.
     """
 
-    def __init__(self, q=0.9, services=("internet", "sms", "call"), lags=("", "_lag1", "_lag24"), eps=1e-3):
+    def __init__(self, q=0.9, services=("internet", "sms", "call"), lags=("", "_lag1", "_lag23", "_lag24"), eps=1e-3):
         self.q = q
         self.services = services
         self.lags = lags
