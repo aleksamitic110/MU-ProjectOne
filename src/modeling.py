@@ -6,7 +6,9 @@ from time import perf_counter
 
 import numpy as np
 import pandas as pd
+from lightgbm import LGBMClassifier
 from sklearn.base import BaseEstimator, ClassifierMixin, clone
+from sklearn.feature_selection import SelectFromModel
 from sklearn.metrics import (average_precision_score, f1_score, precision_score, recall_score,
                              roc_auc_score)
 from sklearn.pipeline import Pipeline
@@ -65,6 +67,18 @@ def folds_overview(df, splits, y_col="overload"):
 def make_model(clf, scale):
     """Pipeline: priprema iz Faze 3 (sa atributima relativnim u odnosu na blok) + klasifikator."""
     return Pipeline([("prep", make_preprocessor(scale=scale, block=True)), ("clf", clf)])
+
+
+def with_selection(model, k=None, seed=42):
+    """Faza 6: ubacuje selekciju atributa između pripreme i klasifikatora: prep -> select -> clf.
+
+    `SelectFromModel` zadržava `k` atributa sa najvećom važnošću (gain) iz pomoćnog LightGBM-a.
+    Selektor je korak Pipeline-a, pa važnost uči samo na trening delu svakog folda. k=None -> svi atributi.
+    """
+    ranker = LGBMClassifier(importance_type="gain", n_estimators=200, n_jobs=-1, random_state=seed, verbose=-1)
+    select = SelectFromModel(ranker, threshold=-np.inf, max_features=k)
+    return Pipeline([("prep", clone(model.named_steps["prep"])), ("select", select),
+                     ("clf", clone(model.named_steps["clf"]))])
 
 
 class PersistenceBaseline(ClassifierMixin, BaseEstimator):

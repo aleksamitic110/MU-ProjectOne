@@ -58,3 +58,23 @@ def plot_pr(cmp, names, fold=-1):
     ax.legend(loc="lower left", fontsize=8, frameon=False)
     plt.tight_layout()
     plt.show()
+
+
+def plot_k_curve(k_table, chosen, title):
+    """Faza 6: AP u zavisnosti od broja izabranih atributa k (jedna linija po modelu), izabrani k označen tačkom."""
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    _style(ax)
+    ax.grid(color=GRID, lw=0.8)
+    for (name, ap), color in zip(k_table.items(), SERIES):
+        ax.plot(ap.index, ap.values, "-o", color=color, lw=2, ms=4, label=name)
+        ax.axhline(ap.loc[ap.index.max()], color=color, ls=":", lw=1)
+        k = chosen[name]
+        ax.plot(k, ap.loc[k], "o", ms=11, mfc="none", mec=color, mew=2)
+        ax.annotate(f"k = {k}", (k, ap.loc[k]), textcoords="offset points", xytext=(0, 10), ha="center",
+                    fontsize=8, color=TEXT)
+    ax.set(xticks=k_table.index, xlabel="broj izabranih atributa k (tačkasto: svi atributi)",
+           ylabel="AP (prosek 2 folda)")
+    ax.set_title(title, loc="left", color=TEXT)
+    ax.legend(loc="lower right", fontsize=8, frameon=False)
+    plt.tight_layout()
+    plt.show()
