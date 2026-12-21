@@ -73,11 +73,11 @@
 
 ## Faza 6 – Redukcija dimenzionalnosti
 
-- [ ] Primeniti **≥1 postupak redukcije** (selekcija atributa – npr. `SelectKBest`, RFE, `SelectFromModel` – ili PCA).
-- [ ] Za **≥1 algoritam** uporediti varijante **sa i bez redukcije** (isti foldovi, ista metrika).
-- [ ] Redukcija je **deo `Pipeline`-a**.
-- [ ] Navesti **početni i konačni broj** atributa/komponenti i **način izbora** (npr. broj kao hiperparametar, objašnjena varijansa).
-- [ ] Opisati efekat na **uspešnost** i **interpretabilnost** i obrazložiti da li je redukcija **opravdana**.
+- [x] Primeniti **≥1 postupak redukcije** (selekcija atributa – npr. `SelectKBest`, RFE, `SelectFromModel` – ili PCA).
+- [x] Za **≥1 algoritam** uporediti varijante **sa i bez redukcije** (isti foldovi, ista metrika).
+- [x] Redukcija je **deo `Pipeline`-a**.
+- [x] Navesti **početni i konačni broj** atributa/komponenti i **način izbora** (npr. broj kao hiperparametar, objašnjena varijansa).
+- [x] Opisati efekat na **uspešnost** i **interpretabilnost** i obrazložiti da li je redukcija **opravdana**.
 
 ## Faza 7 – Završna evaluacija i statistička značajnost
 
