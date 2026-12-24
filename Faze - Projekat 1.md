@@ -26,12 +26,12 @@
 
 ## Faza 1 – Definisanje problema
 
-- [ ] Navesti **izvor podataka** (link na Kaggle).
-- [ ] Objasniti **šta predstavlja jedan primer** (jedan red u skupu).
-- [ ] Objasniti **šta se predviđa** i **zašto je to korisno**.
-- [ ] Navesti **ciljnu promenljivu** i **tip problema** (klasifikacija / regresija).
-- [ ] Navesti **ulazne atribute dostupne u trenutku predviđanja**.
-- [ ] Ako je ciljna promenljiva **izvedena** iz postojećih kolona: opisati postupak formiranja i proveriti da li neka kolona **neposredno otkriva ishod** (takve kolone se izbacuju).
+- [x] Navesti **izvor podataka** (link na Kaggle).
+- [x] Objasniti **šta predstavlja jedan primer** (jedan red u skupu).
+- [x] Objasniti **šta se predviđa** i **zašto je to korisno**.
+- [x] Navesti **ciljnu promenljivu** i **tip problema** (klasifikacija / regresija).
+- [x] Navesti **ulazne atribute dostupne u trenutku predviđanja**.
+- [x] Ako je ciljna promenljiva **izvedena** iz postojećih kolona: opisati postupak formiranja i proveriti da li neka kolona **neposredno otkriva ishod** (takve kolone se izbacuju).
 
 ## Faza 2 – Podela podataka
 
