@@ -87,10 +87,10 @@
 
 ## Faza 8 – Interpretacija, analiza grešaka i diskusija
 
-- [ ] Za izabrane modele primeniti **≥1 metodu interpretacije**: koeficijenti, prikaz stabla, permutaciona važnost, LIME ili SHAP.
-- [ ] **Klasifikacija:** matrica konfuzije + koje klase model najčešće meša.
-- [ ] **Regresija:** analiza reziduala + primeri sa najvećim precenjivanjem / potcenjivanjem.
-- [ ] **Diskusija:**
+- [x] Za izabrane modele primeniti **≥1 metodu interpretacije**: koeficijenti, prikaz stabla, permutaciona važnost, LIME ili SHAP.
+- [x] **Klasifikacija:** matrica konfuzije + koje klase model najčešće meša.
+- [ ] ~~**Regresija:** analiza reziduala + primeri sa najvećim precenjivanjem / potcenjivanjem.~~ *(ne odnosi se – klasifikacija)*
+- [x] **Diskusija:**
   - povezati rezultate sa početnim pitanjem,
   - koliko je poboljšanje **praktično važno**,
   - da li opravdava **složenost ansambla**,

@@ -117,3 +117,36 @@ def plot_bootstrap(diffs, observed, cis, title):
     ax.legend(loc="upper left", fontsize=8, frameon=False)
     plt.tight_layout()
     plt.show()
+
+
+def plot_perm_importance(perm, top=12, title=""):
+    """Permutaciona važnost (pad AP) za više modela, jedan panel po modelu, najvažnijih `top` atributa."""
+    fig, axes = plt.subplots(1, len(perm), figsize=(6.2 * len(perm), 0.34 * top + 1.6))
+    for ax, ((name, r), color) in zip(axes, zip(perm.items(), SERIES)):
+        _style(ax)
+        ax.grid(axis="x", color=GRID, lw=0.8)
+        t = r.head(top).iloc[::-1]
+        ax.barh(t.index, t["pad AP"], xerr=t["std"], color=color, height=0.6,
+                error_kw={"ecolor": TEXT_2, "elinewidth": 1, "capsize": 0})
+        for i, v in enumerate(t["pad AP"]):
+            ax.text(v, i, f" {v:.3f}", va="center", fontsize=8, color=TEXT)
+        ax.set(xlabel="pad AP kad se atribut izmeša")
+        ax.set_title(name, loc="left", color=TEXT, fontsize=10)
+    fig.suptitle(title, x=0.01, ha="left", color=TEXT)
+    plt.tight_layout()
+    plt.show()
+
+
+def plot_errors_by_hour(by_hour, title):
+    """Udeo propuštenih preopterećenja (FN / stvarna) i lažnih uzbuna (FP / stvarno mirna) po satu, uz udeo pozitivnih."""
+    fig, ax = plt.subplots(figsize=(10, 4))
+    _style(ax)
+    ax.grid(color=GRID, lw=0.8)
+    for col, color, ls in (("propušteno (FN / stvarna)", SERIES[1], "-"), ("lažne uzbune (FP / mirni)", SERIES[0], "-"),
+                           ("udeo preopterećenih", TEXT_2, ":")):
+        ax.plot(by_hour.index, by_hour[col] * 100, ls, color=color, lw=2, marker="o", ms=3, label=col)
+    ax.set(xticks=range(0, 24, 2), xlabel="sat koji se predviđa (t+1)", ylabel="%")
+    ax.set_title(title, loc="left", color=TEXT)
+    ax.legend(fontsize=8, frameon=False)
+    plt.tight_layout()
+    plt.show()
