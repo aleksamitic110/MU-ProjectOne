@@ -78,3 +78,42 @@ def plot_k_curve(k_table, chosen, title):
     ax.legend(loc="lower right", fontsize=8, frameon=False)
     plt.tight_layout()
     plt.show()
+
+
+def plot_pr_test(y, preds, title):
+    """Krive preciznost–odziv na test skupu za rečnik {naziv modela: verovatnoće}."""
+    from sklearn.metrics import average_precision_score
+    fig, ax = plt.subplots(figsize=(7, 5.5))
+    _style(ax)
+    ax.grid(color=GRID, lw=0.8)
+    for (name, p), color in zip(preds.items(), SERIES):
+        precision, recall, _ = precision_recall_curve(y, p)
+        ax.plot(recall, precision, color=color, lw=2, label=f"{name} (AP = {average_precision_score(y, p):.3f})")
+    ax.axhline(y.mean(), color=TEXT_2, ls=":", lw=1)
+    ax.text(0.01, y.mean() + 0.01, f"udeo pozitivnih = {y.mean():.2f}", fontsize=8, color=TEXT_2)
+    ax.set(xlim=(0, 1), ylim=(0, 1.02), xlabel="odziv (recall)", ylabel="preciznost (precision)")
+    ax.set_title(title, loc="left", color=TEXT)
+    ax.legend(loc="lower left", fontsize=8, frameon=False)
+    plt.tight_layout()
+    plt.show()
+
+
+def plot_bootstrap(diffs, observed, cis, title):
+    """Histogram bootstrap razlika (glavni bootstrap), posmatrana razlika i 95% intervali (jedan ili više postupaka)."""
+    fig, ax = plt.subplots(figsize=(9, 4))
+    _style(ax)
+    ax.grid(axis="y", color=GRID, lw=0.8)
+    ax.hist(diffs, bins=40, color=SERIES[0], alpha=0.75)
+    ax.axvline(observed, color=TEXT, lw=1.5)
+    ax.text(observed, ax.get_ylim()[1] * 0.97, f" razlika = {observed:.3f}", fontsize=8, color=TEXT, va="top")
+    for k, ((name, (lo, hi)), color) in enumerate(zip(cis.items(), SERIES[1:])):
+        y = ax.get_ylim()[1] * (0.12 + 0.1 * k)
+        ax.plot([lo, hi], [y, y], color=color, lw=3, solid_capstyle="butt",
+                label=f"95% CI, {name}: [{lo:.3f}, {hi:.3f}]")
+    if min(lo for lo, _ in cis.values()) <= 0:
+        ax.axvline(0, color=TEXT_2, ls="--", lw=1)
+    ax.set(xlabel="razlika u AP (LightGBM − stablo) po bootstrap ponavljanju", ylabel="broj ponavljanja")
+    ax.set_title(title, loc="left", color=TEXT)
+    ax.legend(loc="upper left", fontsize=8, frameon=False)
+    plt.tight_layout()
+    plt.show()

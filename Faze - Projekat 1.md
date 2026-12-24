@@ -81,9 +81,9 @@
 
 ## Faza 7 – Završna evaluacija i statistička značajnost
 
-- [ ] Na osnovu **validacionih** rezultata (pre gledanja test skupa) izabrati **2 modela** – npr. najbolji pojedinačni i najbolji ansambl.
-- [ ] Oba modela obučiti na **celom trening skupu** i oceniti na **istim test primerima**.
-- [ ] Prikazati: rezultat oba modela, **razliku u glavnoj metrici** i **95% interval poverenja za razliku** (npr. uparen bootstrap nad test primerima).
+- [x] Na osnovu **validacionih** rezultata (pre gledanja test skupa) izabrati **2 modela** – npr. najbolji pojedinačni i najbolji ansambl.
+- [x] Oba modela obučiti na **celom trening skupu** i oceniti na **istim test primerima**.
+- [x] Prikazati: rezultat oba modela, **razliku u glavnoj metrici** i **95% interval poverenja za razliku** (npr. uparen bootstrap nad test primerima).
 
 ## Faza 8 – Interpretacija, analiza grešaka i diskusija
 
