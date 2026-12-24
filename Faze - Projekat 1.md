@@ -26,12 +26,12 @@
 
 ## Faza 1 – Definisanje problema
 
-- [ ] Navesti **izvor podataka** (link na Kaggle).
-- [ ] Objasniti **šta predstavlja jedan primer** (jedan red u skupu).
-- [ ] Objasniti **šta se predviđa** i **zašto je to korisno**.
-- [ ] Navesti **ciljnu promenljivu** i **tip problema** (klasifikacija / regresija).
-- [ ] Navesti **ulazne atribute dostupne u trenutku predviđanja**.
-- [ ] Ako je ciljna promenljiva **izvedena** iz postojećih kolona: opisati postupak formiranja i proveriti da li neka kolona **neposredno otkriva ishod** (takve kolone se izbacuju).
+- [x] Navesti **izvor podataka** (link na Kaggle).
+- [x] Objasniti **šta predstavlja jedan primer** (jedan red u skupu).
+- [x] Objasniti **šta se predviđa** i **zašto je to korisno**.
+- [x] Navesti **ciljnu promenljivu** i **tip problema** (klasifikacija / regresija).
+- [x] Navesti **ulazne atribute dostupne u trenutku predviđanja**.
+- [x] Ako je ciljna promenljiva **izvedena** iz postojećih kolona: opisati postupak formiranja i proveriti da li neka kolona **neposredno otkriva ishod** (takve kolone se izbacuju).
 
 ## Faza 2 – Podela podataka
 
@@ -87,10 +87,10 @@
 
 ## Faza 8 – Interpretacija, analiza grešaka i diskusija
 
-- [ ] Za izabrane modele primeniti **≥1 metodu interpretacije**: koeficijenti, prikaz stabla, permutaciona važnost, LIME ili SHAP.
-- [ ] **Klasifikacija:** matrica konfuzije + koje klase model najčešće meša.
-- [ ] **Regresija:** analiza reziduala + primeri sa najvećim precenjivanjem / potcenjivanjem.
-- [ ] **Diskusija:**
+- [x] Za izabrane modele primeniti **≥1 metodu interpretacije**: koeficijenti, prikaz stabla, permutaciona važnost, LIME ili SHAP.
+- [x] **Klasifikacija:** matrica konfuzije + koje klase model najčešće meša.
+- [ ] ~~**Regresija:** analiza reziduala + primeri sa najvećim precenjivanjem / potcenjivanjem.~~ *(ne odnosi se – klasifikacija)*
+- [x] **Diskusija:**
   - povezati rezultate sa početnim pitanjem,
   - koliko je poboljšanje **praktično važno**,
   - da li opravdava **složenost ansambla**,
