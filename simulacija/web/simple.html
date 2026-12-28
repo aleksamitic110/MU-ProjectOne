@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milan overload simulation</title>
+<style>
+  body { margin: 0; padding: 16px; background: #111418; color: #e8eaed; font: 15px system-ui, sans-serif; }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+  .info { display: flex; flex-wrap: wrap; gap: 32px; margin-bottom: 12px; }
+  .info small { display: block; color: #9aa0a6; }
+  .info b { font-size: 22px; }
+  .controls { flex-wrap: wrap; display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+  button { background: #2a2f36; color: inherit; border: 0; border-radius: 6px; padding: 8px 16px; font: inherit; cursor: pointer; }
+  #slider { flex: 1; }
+  .main { display: flex; gap: 24px; align-items: flex-start; }
+  canvas { width: 100%; max-width: 800px; min-width: 0; aspect-ratio: 1; cursor: crosshair; }
+  aside { width: 150px; flex: none; }
+  .legend { display: flex; gap: 8px; height: 300px; margin: 8px 0 20px; }
+  .bar { width: 24px; background: linear-gradient(to top, #2e7d46 0 43%, #ffe135 43%, #ff8c1a 70%, #d7191c 100%); }
+  .ticks { position: relative; }
+  .ticks span { position: absolute; transform: translateY(50%); white-space: nowrap; }
+  #tip { min-height: 60px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="info">
+    <div><small>Day</small><b id="day">-</b></div>
+    <div><small>Hour (now)</small><b id="now">-</b></div>
+    <div><small>Predicting for</small><b id="next">-</b></div>
+    <div><small>Tiles predicted overloaded</small><b id="count">-</b></div>
+  </div>
+  <div class="controls">
+    <button id="prev">&#9664;</button>
+    <button id="play">Play</button>
+    <button id="fwd">&#9654;</button>
+    <input id="slider" type="range" min="0" value="0">
+    <label>Speed <select id="speed">
+      <option value="2000">0.5x</option><option value="1000" selected>1x</option>
+      <option value="500">2x</option><option value="250">4x</option>
+    </select></label>
+    <label><input id="showPlaces" type="checkbox" checked> Places</label>
+    <label><input id="showTowns" type="checkbox" checked> Town names</label>
+    <label><input id="showBorder" type="checkbox" checked> City border</label>
+  </div>
+  <div class="main">
+    <canvas id="map" width="800" height="800"></canvas>
+    <aside>
+      <div>Chance of overload</div>
+      <div class="legend">
+        <div class="bar"></div>
+        <div class="ticks">
+          <span style="bottom:100%">100%</span>
+          <span style="bottom:43%">43% (yes)</span>
+          <span style="bottom:0">0%</span>
+        </div>
+      </div>
+      <div id="tip">Move the mouse over a tile.</div>
+      <div id="key"></div>
+    </aside>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const ctx = $('map').getContext('2d');
+let hours = [], threshold = 0.429, hour = 0, probs = null, timer = null, hover = -1;
+const cache = {};
+// [icon, name, longitude, latitude] (approximate)
+const PLACES = [
+  ['⛪', 'Duomo (center)', 9.1919, 45.4642],
+  ['⚽', 'San Siro stadium', 9.1240, 45.4781],
+  ['🚆', 'Central station', 9.2042, 45.4861],
+  ['🏢', 'Porta Nuova (business)', 9.1902, 45.4836],
+  ['🏰', 'Sforza Castle', 9.1794, 45.4705],
+  ['🎓', 'Politecnico', 9.2272, 45.4781],
+  ['✈️', 'Linate airport', 9.2767, 45.4494],
+  ['🍸', 'Navigli (nightlife)', 9.1745, 45.4520],
+  ['📚', 'Bocconi University', 9.1890, 45.4485],
+  ['🔬', 'Bicocca University', 9.2130, 45.5180],
+  ['🏥', 'Niguarda Hospital', 9.1885, 45.5105],
+  ['🚉', 'Lambrate station', 9.2370, 45.4850],
+  ['🎤', 'Forum Assago (arena)', 9.1425, 45.4015],
+];
+let places = [];
+
+// City border and town label positions, from ISTAT boundaries (CC BY), via openpolis/geojson-italy.
+const BORDER = [[[9.09293,45.52876],[9.09688,45.53038],[9.09904,45.53209],[9.09937,45.53116],[9.09849,45.52979],[9.0972,45.52919],[9.09718,45.52695],[9.10286,45.52259],[9.11793,45.51997],[9.12366,45.52064],[9.12399,45.52237],[9.1239,45.52279],[9.13248,45.52349],[9.1344,45.5227],[9.14161,45.5207],[9.15144,45.52029],[9.15578,45.52879],[9.15849,45.53344],[9.1627,45.53475],[9.16879,45.5357],[9.17807,45.53478],[9.17912,45.53534],[9.18197,45.53438],[9.18465,45.53203],[9.18662,45.52948],[9.18899,45.52708],[9.19261,45.52726],[9.1957,45.52769],[9.20017,45.52913],[9.2057,45.52934],[9.21673,45.52839],[9.22147,45.52343],[9.23342,45.51985],[9.2439,45.51897],[9.25677,45.51827],[9.25863,45.51904],[9.26179,45.5169],[9.26254,45.51578],[9.26809,45.51605],[9.26834,45.51679],[9.26861,45.51334],[9.26954,45.51033],[9.2716,45.50673],[9.2723,45.50645],[9.27462,45.50626],[9.27799,45.50521],[9.27755,45.5034],[9.27352,45.50182],[9.27171,45.50185],[9.27143,45.50199],[9.27236,45.50556],[9.27226,45.50566],[9.26824,45.50573],[9.26115,45.50415],[9.26048,45.50085],[9.2604,45.49904],[9.2624,45.4791],[9.26049,45.47659],[9.26011,45.4716],[9.26019,45.47144],[9.26117,45.47148],[9.26621,45.47203],[9.27159,45.468],[9.27199,45.46199],[9.26994,45.45887],[9.2657,45.45109],[9.26687,45.4486],[9.26662,45.43511],[9.26361,45.43221],[9.25251,45.42592],[9.24786,45.42374],[9.24137,45.41924],[9.24496,45.41756],[9.24965,45.41503],[9.25018,45.41461],[9.24787,45.41312],[9.24604,45.41224],[9.23866,45.40926],[9.23214,45.4083],[9.22461,45.40868],[9.22309,45.40947],[9.21798,45.40717],[9.21676,45.40457],[9.21645,45.40299],[9.21637,45.40192],[9.21669,45.39979],[9.21482,45.39705],[9.20969,45.39758],[9.20808,45.39714],[9.20137,45.39281],[9.20162,45.39211],[9.20071,45.39086],[9.19909,45.38937],[9.19695,45.38775],[9.19425,45.38697],[9.19263,45.38668],[9.19108,45.38828],[9.1913,45.3911],[9.19124,45.39242],[9.19109,45.39262],[9.19002,45.39276],[9.18721,45.39115],[9.18219,45.39087],[9.1773,45.39371],[9.17325,45.39713],[9.16912,45.40251],[9.15812,45.40252],[9.15778,45.40285],[9.15891,45.40816],[9.15736,45.41243],[9.15453,45.41613],[9.14431,45.41812],[9.13631,45.41717],[9.13786,45.41538],[9.1334,45.41418],[9.13153,45.41598],[9.13088,45.42077],[9.12668,45.42856],[9.12153,45.4362],[9.11785,45.44005],[9.11122,45.44832],[9.10679,45.44992],[9.10304,45.44729],[9.10127,45.44693],[9.09887,45.44686],[9.09508,45.45029],[9.08682,45.45277],[9.07825,45.45271],[9.0767,45.45125],[9.07902,45.43856],[9.07605,45.43575],[9.07283,45.43385],[9.06942,45.43353],[9.05402,45.43975],[9.05481,45.44256],[9.05384,45.44514],[9.04704,45.44598],[9.04453,45.4492],[9.04893,45.45086],[9.05,45.45142],[9.04968,45.45295],[9.04822,45.45642],[9.04709,45.45821],[9.04499,45.45921],[9.04284,45.46373],[9.04316,45.46471],[9.04563,45.46461],[9.05826,45.46239],[9.06984,45.46007],[9.07399,45.45978],[9.07469,45.46516],[9.07714,45.47208],[9.07717,45.47258],[9.0756,45.47603],[9.07141,45.47938],[9.06608,45.48502],[9.06267,45.4904],[9.05678,45.49764],[9.05406,45.50308],[9.05391,45.5048],[9.0545,45.50501],[9.06045,45.50438],[9.06736,45.50492],[9.06921,45.5058],[9.07214,45.50541],[9.08041,45.49728],[9.08622,45.49857],[9.08768,45.4982],[9.0883,45.49783],[9.09072,45.50269],[9.09752,45.50652],[9.09773,45.50872],[9.09352,45.51863],[9.09428,45.52124],[9.09562,45.52353],[9.09293,45.52876]]];
+const TOWNS = [["Sesto San Giovanni",9.2413,45.5371],["Cinisello Balsamo",9.2224,45.5522],["Segrate",9.2848,45.4816],["San Donato Milanese",9.2717,45.4133],["Rozzano",9.1633,45.381],["Corsico",9.104,45.4359],["Settimo Milanese",9.0525,45.4843]];
+// Outer edges of the grid: west, east, south, north.
+const [W, E, S, N] = [9.011491, 9.312688, 45.356262, 45.568214];
+const project = (lon, lat) => [(lon - W) / (E - W) * 800, (N - lat) / (N - S) * 800];
+
+function drawBorder() {
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  BORDER.forEach((ring) => ring.forEach(([lon, lat], i) => ctx[i ? 'lineTo' : 'moveTo'](...project(lon, lat))));
+  // A dark edge under the white line keeps it visible on yellow tiles.
+  [['rgba(0,0,0,.7)', 4], ['#fff', 2]].forEach(([style, width]) => {
+    ctx.strokeStyle = style;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  });
+}
+
+function drawTowns() {
+  ctx.font = '600 13px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(0,0,0,.8)';
+  ctx.lineWidth = 3;
+  ctx.fillStyle = '#fff';
+  TOWNS.forEach(([name, lon, lat]) => {
+    const half = ctx.measureText(name).width / 2 + 4;
+    const [px, y] = project(lon, lat);
+    const x = Math.min(800 - half, Math.max(half, px));
+    ctx.strokeText(name, x, y);
+    ctx.fillText(name, x, y);
+  });
+}
+
+// Puts each place on the tile whose center is closest to it.
+async function loadPlaces() {
+  const { cells } = await (await fetch('data/grid.json')).json();
+  const centers = cells.map((c) => [(c[0] + c[2] + c[4] + c[6]) / 4, (c[1] + c[3] + c[5] + c[7]) / 4]);
+  places = PLACES.map(([icon, name, lon, lat]) => {
+    const dist = ([x, y]) => ((x - lon) * 0.7) ** 2 + (y - lat) ** 2;
+    let best = 0;
+    centers.forEach((c, i) => { if (dist(c) < dist(centers[best])) best = i; });
+    return { icon, name, tile: best };
+  });
+  $('key').innerHTML = places.map((p) => `<div>${p.icon} ${p.name}</div>`).join('');
+}
+
+function color(p) {
+  if (p < threshold) return '#2e7d46';
+  const stops = [[255, 225, 53], [255, 140, 26], [215, 25, 28]];
+  const x = Math.min(1, (p - threshold) / (1 - threshold)) * 2;
+  const k = Math.min(1, Math.floor(x));
+  const c = stops[k].map((v, j) => Math.round(v + (stops[k + 1][j] - v) * (x - k)));
+  return `rgb(${c})`;
+}
+
+// Tile 0 is the south-west corner of Milan, so rows are drawn bottom-up.
+const xy = (i) => [(i % 100) * 8, (99 - Math.floor(i / 100)) * 8];
+
+function draw() {
+  if (!probs) return;
+  probs.forEach((p, i) => {
+    const [x, y] = xy(i);
+    ctx.fillStyle = color(p);
+    ctx.fillRect(x, y, 8, 8);
+  });
+  ctx.strokeStyle = 'rgba(0,0,0,.25)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let k = 0; k <= 800; k += 8) {
+    ctx.moveTo(k, 0); ctx.lineTo(k, 800);
+    ctx.moveTo(0, k); ctx.lineTo(800, k);
+  }
+  ctx.stroke();
+  if ($('showBorder').checked) drawBorder();
+  if ($('showTowns').checked) drawTowns();
+  if ($('showPlaces').checked) {
+    ctx.font = '16px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    places.forEach((p) => {
+      const [x, y] = xy(p.tile);
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(x + 4, y + 4, 12, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.fillStyle = '#000';
+      ctx.fillText(p.icon, x + 4, y + 5);
+    });
+  }
+  if (hover >= 0) {
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(...xy(hover), 8, 8);
+    const p = probs[hover];
+    const near = places.find((q) => Math.abs(q.tile % 100 - hover % 100) <= 1 && Math.abs(Math.floor(q.tile / 100) - Math.floor(hover / 100)) <= 1);
+    $('tip').innerHTML = `Tile ${hover + 1}<br>${near ? near.name + '<br>' : ''}<b>${Math.round(p * 100)}%</b><br>Overload: <b>${p >= threshold ? 'YES (1)' : 'NO (0)'}</b>`;
+  }
+}
+
+async function show(h) {
+  hour = (h + hours.length) % hours.length;
+  const wanted = hour;
+  if (!cache[wanted]) {
+    const res = await fetch('/api/predict', { method: 'POST', body: JSON.stringify({ hour: wanted }) });
+    cache[wanted] = (await res.json()).p.map((v) => v / 1000);
+  }
+  if (wanted !== hour) return;
+  probs = cache[wanted];
+  const [date, time] = hours[hour].split(' ');
+  const t = Number(time.slice(0, 2));
+  const range = (a) => `${String(a % 24).padStart(2, '0')}:00 - ${String((a + 1) % 24).padStart(2, '0')}:00`;
+  $('day').textContent = new Date(date + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  $('now').textContent = range(t);
+  $('next').textContent = range(t + 1);
+  $('count').textContent = probs.filter((p) => p >= threshold).length;
+  $('slider').value = hour;
+  draw();
+}
+
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  $('play').textContent = 'Play';
+}
+
+$('play').onclick = () => {
+  if (timer) return stop();
+  $('play').textContent = 'Pause';
+  timer = setInterval(() => show(hour + 1), Number($('speed').value));
+};
+$('speed').onchange = () => { if (timer) { stop(); $('play').onclick(); } };
+$('showPlaces').onchange = $('showTowns').onchange = $('showBorder').onchange = draw;
+$('prev').onclick = () => { stop(); show(hour - 1); };
+$('fwd').onclick = () => { stop(); show(hour + 1); };
+$('slider').oninput = (e) => { stop(); show(Number(e.target.value)); };
+$('map').onmousemove = (e) => {
+  const box = e.target.getBoundingClientRect();
+  const col = Math.min(99, Math.max(0, Math.floor((e.clientX - box.left) / box.width * 100)));
+  const row = Math.min(99, Math.max(0, Math.floor((e.clientY - box.top) / box.height * 100)));
+  hover = (99 - row) * 100 + col;
+  draw();
+};
+
+(async () => {
+  try {
+    const meta = await (await fetch('/api/meta')).json();
+    hours = meta.hours;
+    threshold = meta.alarm_threshold;
+    $('slider').max = hours.length - 1;
+    await loadPlaces();
+    await show(0);
+  } catch (e) {
+    $('tip').textContent = 'Cannot reach the model. Start server.py and open this page through http://localhost:8000.';
+  }
+})();
+</script>
+</body>
+</html>
