@@ -48,3 +48,9 @@ Razlika LightGBM − stablo: **0,036**, 95% CI (uparen bootstrap po blokovima) *
   - `evaluation.py` – uparen bootstrap i 95% interval poverenja za razliku modela (Faza 7)
   - `analysis.py` – permutaciona važnost, prag po F1, lažne uzbune pri zadatom odzivu, blizina praga (Faza 8)
   - `plots.py` – grafici (AP po modelu, krive preciznost–odziv, izbor k, bootstrap, važnost atributa, greške po satu)
+
+## Simulacija (dodatak)
+
+`simulacija/` je interaktivna 3D mapa Milana koja poziva konačni model u simuliranom sistemu operatera:
+scenariji (utakmica, skup, zastoj vozova), ručno povećanje saobraćaja u bloku, uzbune po (izmišljenim) baznim stanicama
+i akcija „proširi kapacitet”. Pokretanje i opis su u [`simulacija/README.md`](simulacija/README.md).

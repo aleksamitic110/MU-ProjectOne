@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Milano · simulacija preopterećenja mreže</title>
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="map"></div>
+  <div id="vignette"></div>
+
+  <!-- gore levo: naziv -->
+  <header id="brand" class="panel">
+    <div class="logo"><span class="pulse-dot"></span>MILANO · NOC</div>
+    <div class="sub">Simulacija rada modela za predviđanje preopterećenja</div>
+    <div class="model-tag" id="modelTag">LightGBM + selekcija (25 atributa)</div>
+  </header>
+
+  <!-- gore u sredini: vreme -->
+  <section id="timebar" class="panel">
+    <div class="time-row">
+      <button class="icon-btn" id="prevBtn" title="Prethodni sat">&#x23EE;</button>
+      <button class="icon-btn play" id="playBtn" title="Pusti / pauziraj">&#x25B6;</button>
+      <button class="icon-btn" id="nextBtn" title="Sledeći sat">&#x23ED;</button>
+      <div class="clock">
+        <div class="clock-main"><span id="clockDate">07.11.2013</span> <b id="clockHour">00:00</b></div>
+        <div class="clock-sub">model predviđa <b id="clockNext">01:00–02:00</b></div>
+      </div>
+      <div class="speed">
+        <label>brzina</label>
+        <input type="range" id="speed" min="0.6" max="4" step="0.2" value="2">
+      </div>
+    </div>
+    <div id="timeline"></div>
+    <div class="timeline-legend"><span class="sw sw-alarm"></span>blokova u uzbuni (model) <span class="sw sw-actual"></span>stvarno preopterećenih</div>
+  </section>
+
+  <!-- levo: pokazatelji i scenariji -->
+  <aside id="left" class="panel">
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-val" id="kpiAlarms">–</div><div class="kpi-lbl">blokova u uzbuni</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpiStations">–</div><div class="kpi-lbl">stanica u uzbuni</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Model vs. stvarnost u satu t+1</div>
+      <div class="metric-row">
+        <div class="metric"><span id="mPrec">–</span><small>preciznost</small></div>
+        <div class="metric"><span id="mRec">–</span><small>odziv</small></div>
+        <div class="metric"><span id="mFp">–</span><small>lažne uzbune</small></div>
+        <div class="metric"><span id="mFn">–</span><small>propušteno</small></div>
+      </div>
+      <div class="hint" id="metricHint">poređenje sa stvarnim podacima 07.11.2013.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Prikaz na mapi</div>
+      <div class="seg" id="modeSeg">
+        <button data-mode="p" class="on">Predviđanje</button>
+        <button data-mode="actual">Stvarno t+1</button>
+        <button data-mode="errors">Greške</button>
+      </div>
+      <div class="thr">
+        <label>Prag uzbune <b id="thrVal">0.43</b></label>
+        <input type="range" id="thr" min="0.1" max="0.95" step="0.01" value="0.43">
+        <div class="hint">0,43 = prag sa najboljim F1 na validaciji (Faza 8)</div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Scenariji <span class="tag">simulacija</span></div>
+      <div id="presets"></div>
+      <div id="eventList"></div>
+      <label class="switch"><input type="checkbox" id="autoOp"><span></span> Auto-operater: sam proširuje stanice u uzbuni</label>
+      <button class="ghost" id="resetBtn">Resetuj scenario</button>
+    </div>
+  </aside>
+
+  <!-- desno: izabrani blok / stanica -->
+  <aside id="right" class="panel hidden">
+    <button class="close" id="closeRight">&times;</button>
+    <div id="rightContent"></div>
+  </aside>
+
+  <!-- dole desno: uzbune -->
+  <section id="feed" class="panel">
+    <div class="section-title">Uzbune po stanicama <span class="hint" id="feedHint"></span></div>
+    <div id="feedList"></div>
+  </section>
+
+  <div id="toasts"></div>
+  <div id="loading"><div class="spinner"></div><div>Učitavam model i mapu Milana…</div></div>
+
+  <script src="vendor/maplibre-gl.js"></script>
+  <script src="vendor/deck.gl.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
